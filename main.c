@@ -64,13 +64,49 @@ void UpdateDrawFrame(void)
   float L = 300.f; 
   float h = (sqrtf(3) / 2.f) * L;
 
+  static Camera2D camera = { 0 };
+  camera.target = (Vector2){ center.x + 20.0f, center.y + 20.0f };
+  camera.offset = (Vector2){ center.x , center.y };
+  camera.rotation = 0.0f;
+  camera.zoom = 1.0f;
+
+
+  if (camera.zoom == 0.0f) {
+    camera.target = (Vector2){ 0, 0 }; // dünya merkezine bak
+    camera.offset = (Vector2){ SCREEN_WIDTH/2.f, SCREEN_HEIGHT/2.f }; // ekran ortası
+    camera.rotation = 0.0f;
+    camera.zoom = 1.0f;
+  }
+
+  // Kamera hareket (ok tuşları)
+  float moveSpeed = 10.0f / camera.zoom;
+  if (IsKeyDown(KEY_RIGHT)) camera.target.x += moveSpeed;
+  if (IsKeyDown(KEY_LEFT))  camera.target.x -= moveSpeed;
+  if (IsKeyDown(KEY_DOWN))  camera.target.y += moveSpeed;
+  if (IsKeyDown(KEY_UP))    camera.target.y -= moveSpeed;
+  
+  camera.target = (Vector2){ center.x + 20, center.y + 20 };
+
+  camera.zoom = expf(logf(camera.zoom) + ((float)GetMouseWheelMove() * 0.1f));
+  if (camera.zoom > 10.0f) camera.zoom = 10.0f;
+  else if (camera.zoom < 0.1f) camera.zoom = 0.1f;
+  
+  if (IsKeyPressed(KEY_R))
+    {
+      camera.zoom = 1.0f;
+    }
+  
   BeginDrawing();
 
   ClearBackground(BLACK);
+
+  BeginMode2D(camera); 
   
   koch_snowflake(center.x - L/2, center.y + h/2, center.x + L/2, center.y + h/2);
   koch_snowflake(center.x + L/2, center.y + h/2, center.x, center.y - h/2);
   koch_snowflake(center.x, center.y - h/2, center.x - L/2, center.y + h/2);
+
+  EndMode2D(); 
   
-  EndDrawing(); 
-} 
+  EndDrawing();
+}
